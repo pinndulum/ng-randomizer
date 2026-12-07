@@ -31,6 +31,71 @@ interface HistoryItem {
 
 type HistoryDataItem = HistoryItem['Data'][number];
 
+interface SamplePlace {
+  city: string;
+  state: string;
+  zip: string;
+  phone: string;
+}
+
+interface GeneratedSnapshot {
+  Id: number;
+  version: string;
+  Name: string;
+  Company: string;
+  Address: string;
+  Email: string;
+  HasApproval: boolean;
+  CreatedOn: Date;
+  CreatedBy: string;
+  ModifiedOn: Date;
+  ModifiedBy: string;
+  Place: SamplePlace;
+}
+
+const SAMPLE_FIRST_NAMES = [
+  'Amara', 'Jordan', 'Priya', 'Luis', 'Elena', 'Noah', 'Mei', 'Andre', 'Sofia', 'Caleb', 'Hannah', 'Omar'
+];
+
+const SAMPLE_LAST_NAMES = [
+  'Okonkwo', 'Alvarez', 'Nguyen', 'Patel', 'Brooks', 'Chen', 'Ibrahim', 'Rossi', 'Nakamura', 'Singh', 'Keller', 'Diaz'
+];
+
+const SAMPLE_COMPANIES = [
+  'Northwind Benefits',
+  'Harbor Line Claims',
+  'Lumen Advisory Group',
+  'Redwood Health Partners',
+  'Cascade Vendor Services',
+  'Brightpath Client Services',
+  'Summit Processor Group',
+  'Oak Street Advisors'
+];
+
+const SAMPLE_STREETS = [
+  '1842 Maple Avenue',
+  '90 Harbor Street',
+  '415 Oak Court',
+  '27 Cedar Lane',
+  '800 Market Street',
+  '16 Willow Drive',
+  '2310 Birch Road',
+  '55 Pine Street'
+];
+
+const SAMPLE_PLACES: SamplePlace[] = [
+  { city: 'Austin', state: 'TX', zip: '78701', phone: '(512) 555-0148' },
+  { city: 'Denver', state: 'CO', zip: '80202', phone: '(303) 555-0196' },
+  { city: 'Portland', state: 'OR', zip: '97204', phone: '(503) 555-0172' },
+  { city: 'Madison', state: 'WI', zip: '53703', phone: '(608) 555-0114' },
+  { city: 'Raleigh', state: 'NC', zip: '27601', phone: '(919) 555-0160' },
+  { city: 'Boise', state: 'ID', zip: '83702', phone: '(208) 555-0133' },
+  { city: 'Tacoma', state: 'WA', zip: '98402', phone: '(253) 555-0188' },
+  { city: 'Ann Arbor', state: 'MI', zip: '48104', phone: '(734) 555-0155' },
+  { city: 'Savannah', state: 'GA', zip: '31401', phone: '(912) 555-0107' },
+  { city: 'Providence', state: 'RI', zip: '02903', phone: '(401) 555-0129' }
+];
+
 @Component({
     selector: 'app-change-log-history',
     templateUrl: './change-log-history.component.html',
@@ -151,6 +216,17 @@ export class ChangeLogHistoryComponent implements OnInit {
       : 'Fixed clock disabled. Relative date expressions such as now and today use the real current clock.';
   };
 
+  protected readonly changeSummary = (data: HistoryDataItem): string => {
+    const previous = this.fieldText(data.PrevValue, data.FieldName);
+    const current = this.fieldText(data.CurrValue, data.FieldName);
+
+    if (previous && current) {
+      return `from ${previous} to ${current}`;
+    }
+
+    return current || previous;
+  };
+
   protected readonly change_type_icon = (type: 'Insert' | 'Update' | 'Delete') => {
     const icon = 'bi-clipboard';
     switch (type) {
@@ -184,14 +260,22 @@ export class ChangeLogHistoryComponent implements OnInit {
         max: 'now'
       },
       User: {
-        Id: { $mock: 'number', min: 100, max: 501 },
-        Name: { $mock: 'string', size: 8 },
-        Email: { $mock: 'email' }
+        $vars: {
+          first: { $mock: 'choose', choices: SAMPLE_FIRST_NAMES },
+          last: { $mock: 'choose', choices: SAMPLE_LAST_NAMES }
+        },
+        Id: { $mock: 'number', min: 1400, max: 1900 },
+        Name: { $mock: 'compose', format: '{first} {last}' },
+        Email: {
+          $mock: 'compose',
+          format: '{first}.{last}@example.com',
+          transform: ['lower', 'compact']
+        }
       },
       Data: [{
         Id: { $mock: 'guid' },
         ChangeType: { $mock: 'choose', choices: ['Insert', 'Update', 'Delete'] },
-        RecordId: { $mock: 'number', min: 10, max: 41 },
+        RecordId: { $mock: 'number', min: 48000, max: 49000 },
         TableName: { $mock: 'choose', choices: ['Claimant', 'Processor', 'Advisor', 'Supervisor', 'Client', 'Vendor'] },
         FieldName: { $mock: 'choose', choices: ['Id', 'Name', 'Address', 'City', 'State', 'Zip'] }
       }]
@@ -200,43 +284,14 @@ export class ChangeLogHistoryComponent implements OnInit {
       Data: { min: 1, max: 4 },
       ...(seed ? { seed } : {})
     }).map(entry => {
-      const getData = (valueSeed?: string) => this.mock.complex.object({
-        Id: { $mock: 'number', min: 1000, max: 2001 },
-        version: { $mock: 'ver' },
-        Name: { $mock: 'string' },
-        Value: { $mock: 'string', minLength: 4, maxLength: 8 },
-        FullName: { $mock: 'fullname' },
-        FirstName: { $mock: 'firstname' },
-        LastName: { $mock: 'lastname' },
-        Company: { $mock: 'company' },
-        Street: { $mock: 'street' },
-        City: { $mock: 'city' },
-        State: { $mock: 'state' },
-        Zip: { $mock: 'zip' },
-        Tz: { $mock: 'tz' },
-        Phone: { $mock: 'phone' },
-        Email: { $mock: 'email' },
-        Book: { $mock: 'title' },
-        TypeSet: { $mock: 'typeset' },
-        Locations: [{ $mock: 'city' }],
-        HasApproval: { $mock: 'boolean' },
-        CreatedOn: { $mock: 'date', min: 'today-12M', max: 'today-1M' },
-        CreatedBy: { $mock: 'string' },
-        ModifiedOn: { $mock: 'date', min: 'today-7D', max: 'now' },
-        ModifiedBy: { $mock: 'string' }
-      }, {
-        Locations: { min: 1, max: 3 },
-        ...(valueSeed ? { seed: valueSeed } : {})
-      });
-
       for (const data of entry.Data || []) {
         const dataSeed = seed ? `${seed}:${entry.Id}:${data.Id}` : undefined;
-        const vals = {
-          prev: ['Delete', 'Update'].includes(data.ChangeType) ? getData(dataSeed ? `${dataSeed}:prev` : undefined) : undefined,
-          curr: ['Insert', 'Update'].includes(data.ChangeType) ? getData(dataSeed ? `${dataSeed}:curr` : undefined) : undefined
-        };
-        data.PrevValue = vals.prev;
-        data.CurrValue = vals.curr;
+        data.PrevValue = ['Delete', 'Update'].includes(data.ChangeType)
+          ? this.sampleRecord(dataSeed ? `${dataSeed}:prev` : undefined)
+          : undefined;
+        data.CurrValue = ['Insert', 'Update'].includes(data.ChangeType)
+          ? this.sampleRecord(dataSeed ? `${dataSeed}:curr` : undefined)
+          : undefined;
       }
       return entry;
     });
@@ -255,38 +310,122 @@ export class ChangeLogHistoryComponent implements OnInit {
     return `change-history:v1:${this.mock.random.string(6, 'lower')}-${this.mock.random.numeric(4)}`;
   }
 
+  private sampleRecord(valueSeed?: string): ndx_sig_of<unknown> {
+    const snapshot = this.mock.complex.object<GeneratedSnapshot>({
+      $vars: {
+        first: { $mock: 'choose', choices: SAMPLE_FIRST_NAMES },
+        last: { $mock: 'choose', choices: SAMPLE_LAST_NAMES },
+        editorFirst: { $mock: 'choose', choices: SAMPLE_FIRST_NAMES },
+        editorLast: { $mock: 'choose', choices: SAMPLE_LAST_NAMES },
+        modifierFirst: { $mock: 'choose', choices: SAMPLE_FIRST_NAMES },
+        modifierLast: { $mock: 'choose', choices: SAMPLE_LAST_NAMES }
+      },
+      Id: { $mock: 'number', min: 24000, max: 25000 },
+      version: { $mock: 'ver' },
+      Name: { $mock: 'compose', format: '{first} {last}' },
+      Company: { $mock: 'choose', choices: SAMPLE_COMPANIES },
+      Address: { $mock: 'choose', choices: SAMPLE_STREETS },
+      Email: {
+        $mock: 'compose',
+        format: '{first}.{last}@example.com',
+        transform: ['lower', 'compact']
+      },
+      HasApproval: { $mock: 'boolean' },
+      CreatedOn: { $mock: 'date', min: 'today-12M', max: 'today-1M' },
+      CreatedBy: { $mock: 'compose', format: '{editorFirst} {editorLast}' },
+      ModifiedOn: { $mock: 'date', min: 'today-7D', max: 'now' },
+      ModifiedBy: { $mock: 'compose', format: '{modifierFirst} {modifierLast}' },
+      Place: { $mock: 'choose', choices: SAMPLE_PLACES }
+    }, valueSeed ? { seed: valueSeed } : undefined);
+
+    return {
+      Id: snapshot.Id,
+      version: snapshot.version,
+      Name: snapshot.Name,
+      Company: snapshot.Company,
+      Address: snapshot.Address,
+      City: snapshot.Place.city,
+      State: snapshot.Place.state,
+      Zip: snapshot.Place.zip,
+      Phone: snapshot.Place.phone,
+      Email: snapshot.Email,
+      HasApproval: snapshot.HasApproval,
+      CreatedOn: snapshot.CreatedOn,
+      CreatedBy: snapshot.CreatedBy,
+      ModifiedOn: snapshot.ModifiedOn,
+      ModifiedBy: snapshot.ModifiedBy
+    };
+  }
+
   private getDetailDialogMessage(data: HistoryDataItem): string {
     return [
-      data.CurrValue ? this.getDetailTable('Current Value', data.CurrValue) : '',
-      data.PrevValue ? this.getDetailTable('Previous Value', data.PrevValue) : ''
+      data.CurrValue ? this.getDetailTable('Current value', data, data.CurrValue) : '',
+      data.PrevValue ? this.getDetailTable('Previous value', data, data.PrevValue) : ''
     ].filter(Boolean).join('');
   }
 
-  private getDetailTable(title: string, value: ndx_sig_of<unknown>): string {
+  private getDetailTable(title: string, data: HistoryDataItem, value: ndx_sig_of<unknown>): string {
+    const rows = this.detailRows(data, value).map(([label, cell], index) => `
+            <tr${index === 0 ? ' class="dialog-detail-changed"' : ''}>
+              <th scope="row">${this.escapeHtml(label)}</th>
+              <td>${this.escapeHtml(cell)}</td>
+            </tr>`).join('');
+
     return `
       <section class="dialog-detail-section">
         <h2 class="dialog-detail-heading">${this.escapeHtml(title)}</h2>
         <table class="dialog-detail-table">
-          <thead>
-            <tr>
-              <th scope="col">Version</th>
-              <th scope="col">Created By</th>
-              <th scope="col">Created On</th>
-              <th scope="col">Modified By</th>
-              <th scope="col">Modified On</th>
-            </tr>
-          </thead>
           <tbody>
-            <tr>
-              <td>${this.escapeHtml(value['version'])}</td>
-              <td>${this.escapeHtml(value['CreatedBy'])}</td>
-              <td>${this.escapeHtml(this.formatDialogDate(value['CreatedOn']))}</td>
-              <td>${this.escapeHtml(value['ModifiedBy'])}</td>
-              <td>${this.escapeHtml(this.formatDialogDate(value['ModifiedOn']))}</td>
-            </tr>
+            ${rows}
           </tbody>
         </table>
       </section>`;
+  }
+
+  private detailRows(data: HistoryDataItem, value: ndx_sig_of<unknown>): [string, string][] {
+    const recordLabels: [string, string][] = [
+      ['Name', 'Name'],
+      ['Company', 'Company'],
+      ['Address', 'Address'],
+      ['City', 'City'],
+      ['State', 'State'],
+      ['Zip', 'Zip'],
+      ['Phone', 'Phone'],
+      ['Email', 'Email']
+    ];
+    const rows: [string, string][] = [
+      [data.FieldName, this.fieldText(value, data.FieldName)]
+    ];
+
+    for (const [label, key] of recordLabels) {
+      if (key !== data.FieldName) {
+        rows.push([label, this.fieldText(value, key)]);
+      }
+    }
+
+    if (data.FieldName !== 'Id') {
+      rows.push(['Record id', this.fieldText(value, 'Id')]);
+    }
+
+    rows.push(
+      ['Approved', value['HasApproval'] === true ? 'Yes' : 'No'],
+      ['Version', this.fieldText(value, 'version')],
+      ['Created by', this.fieldText(value, 'CreatedBy')],
+      ['Created on', this.formatDialogDate(value['CreatedOn'])],
+      ['Modified by', this.fieldText(value, 'ModifiedBy')],
+      ['Modified on', this.formatDialogDate(value['ModifiedOn'])]
+    );
+
+    return rows;
+  }
+
+  private fieldText(value: ndx_sig_of<unknown> | undefined, field: string): string {
+    if (!value) {
+      return '';
+    }
+
+    const cell = value[field];
+    return cell instanceof Date ? this.formatDialogDate(cell) : `${cell ?? ''}`;
   }
 
   private formatDialogDate(value: unknown): string {

@@ -50,4 +50,18 @@ describe('ChangeLogHistoryComponent', () => {
     expect(nativeElement.querySelector('#change-history-clock')).toBeTruthy();
     expect(nativeElement.querySelector('#change-history-clock-value')).toBeTruthy();
   });
+
+  it('should render sample directory names and readable change summaries', () => {
+    const nativeElement = fixture.nativeElement as HTMLElement;
+    const email = nativeElement.querySelector('.change-log-user-email')?.textContent?.trim() ?? '';
+    const name = nativeElement.querySelector('.change-log-user-name')?.textContent?.trim() ?? '';
+    const summary = nativeElement.querySelector('.change-log-summary')?.textContent?.trim() ?? '';
+
+    expect(email).toMatch(/^[a-z]+\.[a-z]+@example\.com$/);
+    expect(name).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+    expect(summary.length).toBeGreaterThan(0);
+    if (summary.startsWith('from ')) {
+      expect(summary).toContain(' to ');
+    }
+  });
 });

@@ -16,7 +16,8 @@
           <h5 class="card-title fs-6">Synthetic Dataset Replay</h5>
           <p id="change-history-seed-help" class="mb-3">
             This page models non-production database population of synthetic change-history records. A fresh
-            refresh creates new mock data for demos, QA, or local development without relying on production data. Turn
+            refresh creates new mock data for demos, QA, or local development without relying on production data. Names,
+            offices, and addresses come from a sample directory, so each row reads like a claims audit entry. Turn
             on replay when a bug report, training walkthrough, or repeatable seed-data script needs the same generated
             rows again. With the same template, options, and seed, mock-randomizer regenerates the same dataset instead
             of drifting between runs. When date fields use relative values such as <code>now</code> or
@@ -118,8 +119,11 @@
                       <td [matTooltip]="item.TimeStamp.toString()">
                         {{item.TimeStamp | date:'short'}}
                       </td>
-                      <td [matTooltip]="item.User.Email">
-                        {{item.User.Name}}
+                      <td>
+                        <span class="change-log-user">
+                          <span class="change-log-user-name">{{item.User.Name}}</span>
+                          <span class="change-log-user-email">{{item.User.Email}}</span>
+                        </span>
                       </td>
                       <td>
                         @for (data of item.Data; track data) {
@@ -128,8 +132,13 @@
                               (click)="showDetailDialog(data)" [matTooltip]="data.Id">
                               <i class="bi bi-binoculars"></i>
                             </button>
-                            <i [class]="'bi ' + change_type_icon(data.ChangeType)"></i>
-                            {{data.ChangeType}}: {{data.TableName}}.{{data.FieldName}}
+                            <span class="change-log-change">
+                              <i [class]="'bi ' + change_type_icon(data.ChangeType)"></i>
+                              {{data.ChangeType}}: {{data.TableName}}.{{data.FieldName}}
+                              @if (changeSummary(data); as summary) {
+                                <span class="change-log-summary">{{summary}}</span>
+                              }
+                            </span>
                           </div>
                         }
                       </td>
@@ -152,7 +161,10 @@
                     </div>
                     <div>
                       <dt>User</dt>
-                      <dd>{{item.User.Name}}</dd>
+                      <dd>
+                        <span class="change-log-user-name">{{item.User.Name}}</span>
+                        <span class="change-log-user-email">{{item.User.Email}}</span>
+                      </dd>
                     </div>
                   </dl>
                   <div class="mobile-change-log-data">
@@ -165,6 +177,9 @@
                         <span class="mobile-change-log-change">
                           <i [class]="'bi ' + change_type_icon(data.ChangeType)"></i>
                           {{data.ChangeType}}: {{data.TableName}}.{{data.FieldName}}
+                          @if (changeSummary(data); as summary) {
+                            <span class="change-log-summary">{{summary}}</span>
+                          }
                         </span>
                       </div>
                     }
