@@ -5,10 +5,35 @@
 }
 
 .change-log-data-item {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
   gap: 0.5rem;
-  min-width: max-content;
+  min-width: 12rem;
+}
+
+.change-log-change,
+.mobile-change-log-change {
+  min-width: 0;
+}
+
+.change-log-summary {
+  color: #012970;
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.change-log-user {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.change-log-user-email {
+  color: #6c757d;
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
 }
 
 .change-log-data-item .sm_btn {
